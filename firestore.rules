@@ -1,0 +1,39 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isManager() {
+      return signedIn() && role() == "manager";
+    }
+
+    // Role docs: written only by the admin-create-user Netlify function via
+    // the Admin SDK, which bypasses these rules entirely. Clients never
+    // write here, only read (needed to resolve their own role on login, and
+    // to list teammates for reassignment/dashboards).
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Leads: a recruiter can read/update leads they own; a manager can
+    // read/update/delete everything. Only a manager (via the app's Team/
+    // reassignment UI) is expected to change ownerId, but that isn't
+    // enforced field-by-field here — a reasonable v10 starting point, worth
+    // tightening later if needed.
+    match /leads/{leadId} {
+      allow read: if isManager() || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow create: if signedIn() && (isManager() || request.resource.data.ownerId == request.auth.uid);
+      allow update: if isManager() || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow delete: if isManager();
+    }
+  }
+}
