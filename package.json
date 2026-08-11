@@ -1,0 +1,9 @@
+{
+  "name": "medinext-pipeline-v10",
+  "private": true,
+  "version": "10.0.0",
+  "description": "MediNext Pipeline, Team Edition. Static no-build frontend; Netlify Functions provide the AI proxy and manager-only team admin.",
+  "dependencies": {
+    "firebase-admin": "^12.6.0"
+  }
+}

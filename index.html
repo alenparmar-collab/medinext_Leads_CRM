@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MediNext Pipeline</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<style>body{font-family:ui-sans-serif,system-ui,sans-serif}</style>
+</head>
+<body class="bg-stone-100">
+<div id="root"></div>
+
+<!-- Loaded in dependency order. Classic (non-module) scripts share one global
+     scope, so top-level const/function in an earlier file is visible to every
+     later one — same pattern v9 used inside a single file, just split up. -->
+<script type="text/babel" data-presets="react" src="src/constants.js"></script>
+<script type="text/babel" data-presets="react" src="src/firebaseConfig.js"></script>
+<script type="text/babel" data-presets="react" src="src/ai.js"></script>
+<script type="text/babel" data-presets="react" src="src/auth.js"></script>
+<script type="text/babel" data-presets="react" src="src/data.js"></script>
+
+<script type="text/babel" data-presets="react" src="src/components/shared/CopyBtn.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/shared/StageBadge.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/shared/EmptyState.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/shared/PlanView.jsx"></script>
+
+<script type="text/babel" data-presets="react" src="src/components/Login.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/AppShell.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/Scorecard.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/LeadCard.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/DueToday.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/Pipeline.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/AddLead.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/CallPrep.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/Dashboard.jsx"></script>
+<script type="text/babel" data-presets="react" src="src/components/Team.jsx"></script>
+
+<script type="text/babel" data-presets="react" src="src/App.jsx"></script>
+</body>
+</html>
