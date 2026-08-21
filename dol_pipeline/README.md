@@ -168,12 +168,60 @@ column alias resolution (including the "DOL renamed a column and the alias
 isn't in the config yet" failure path), and a full synthetic-file
 integration test of the download→parse→normalize→combine→write→report path.
 
+## Employer name normalization (Session 2)
+
+Building on the row-level table above, `src/employer_normalize.py`,
+`src/employer_match.py`, and `src/employer_top_n.py` collapse the many
+legal-entity variants of one employer down to something matchable, and let
+free-text user input ("Amazon") resolve against it.
+
+- **`normalize_employer_name()`**: uppercase, punctuation → space (not
+  deleted — `AMAZON.COM` must not fuse into `AMAZONCOM`), collapse
+  whitespace, then repeatedly strip trailing legal-suffix tokens (`INC`,
+  `LLC`, `CORP`, `SERVICES`, `HOLDINGS`, `AND SUBSIDIARIES`, etc. — see
+  `_SUFFIX_PHRASES` in that file) so stacked suffixes like `... SERVICES
+  INC` fully strip, not just the last token.
+- **`src/employer_top_n.py`**: ranks normalized employers by main-count
+  filing volume (denied/withdrawn excluded) and writes
+  `data/processed/top_500_employers.csv` — the list to hand-build
+  `config/employer_aliases.yaml` from. **That config ships empty** because
+  this pipeline has never run against real DOL data in this sandbox (same
+  network constraint as Session 1) — there's no real filing volume to rank
+  yet. Run `run_pipeline.py` for real, then `write_top_employers()`, then
+  fill in the alias file by hand.
+- **`config/staffing_consulting_firms.yaml`**: a seeded (not empty) map of
+  well-known staffing/IT-consulting firms and their common abbreviations
+  (TCS → Tata Consultancy Services, Infosys, Cognizant, Deloitte, Wipro,
+  HCL, Capgemini, Accenture, and others) — checked before fuzzy matching so
+  these get flagged `is_staffing_or_consulting=True` rather than scored
+  like a direct employer. Expand it by hand the same way, from
+  `top_500_employers.csv` once that exists.
+- **`match_employer()`**: exact match against the staffing map, then the
+  alias map, then `rapidfuzz.fuzz.token_set_ratio` fuzzy matching (default
+  threshold 90/100) against the combined pool. Below threshold, it returns
+  `matched=False` plus the 5 closest candidates — **it never guesses**. A
+  confident wrong answer ("this company doesn't sponsor" when it does) is
+  worse than admitting uncertainty.
+
+Demo: `python scripts/demo_session2_employer_match.py` runs the exact 10
+inputs from the build brief (Amazon, Google, Deloitte, TCS, Infosys, Meta,
+JPMorgan, Capital One, Cognizant, Walmart) against a small **synthetic**
+alias-map fixture (clearly labeled in the script — real filer-name
+variants for these companies, not pulled from a live file, since none was
+reachable) plus the real staffing/consulting config. All 10 resolve; the 4
+staffing/consulting firms come back flagged. Tests in
+`tests/test_employer_normalize.py`, `tests/test_employer_match.py`, and
+`tests/test_employer_top_n.py` cover the same ground without needing the
+demo fixture.
+
 ## Known limitations / next steps
 
-- Employer name normalization, role-bucket classification, and the five
-  signals are separate follow-on passes, not part of this pipeline.
+- Role-bucket classification and the five signals are separate follow-on
+  passes (Sessions 3–4 in the build brief), not part of this pipeline yet.
 - `PERM_REVISED` column aliases are unverified against the live record
   layout PDF (see above) — expect to fix this on first real run.
 - Discovery has never run against the live DOL page — same caveat.
+- `config/employer_aliases.yaml` (the real top-500 alias map) is empty
+  until the pipeline has run against real data once — see above.
 - USCIS H-1B Employer Data Hub (approvals/denials) isn't pulled here; it's
   a separate source for a later pass (signal 5 in the build brief).
